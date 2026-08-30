@@ -1,310 +1,84 @@
-/* =====================================
-   STUDENT DASHBOARD SCRIPT
-===================================== */
-
-/*
-    Future Backend Integration:
-
-    GET  /api/student/profile
-    GET  /api/student/dashboard
-    GET  /api/student/subjects
-    GET  /api/student/notes
-    GET  /api/student/pyqs
-    POST /api/student/generate-paper
-    POST /api/student/evaluate-answer-sheet
-*/
-
-/* =====================================
-   PAGE LOADED
-===================================== */
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    console.log("Student Dashboard Loaded");
-
-    initializeSidebar();
-    initializeQuickActions();
-    initializeProfile();
-    document.getElementById("subjectsCount").textContent = 6;
-    document.getElementById("notesCount").textContent = 24;
-    document.getElementById("pyqsCount").textContent = 15;
-    document.getElementById("papersCount").textContent = 8;
-
+document.addEventListener('DOMContentLoaded', () => {
+  initializeSidebar();
+  initializeQuickActions();
+  initializeProfile();
+  loadStudentDashboard();
 });
-
-
-/* =====================================
-   SIDEBAR NAVIGATION
-===================================== */
 
 function initializeSidebar() {
-
-    const menuLinks = document.querySelectorAll(".sidebar li");
-
-    menuLinks.forEach(item => {
-
-        item.addEventListener("click", () => {
-
-            // Remove active class from all
-            menuLinks.forEach(link => {
-                link.classList.remove("active");
-            });
-
-            // Add active class
-            item.classList.add("active");
-
-            const text = item.innerText.trim();
-
-            switch (text) {
-
-                case "Dashboard":
-                    showMessage("Dashboard Opened");
-                    break;
-
-                case "Generate Paper":
-                    showMessage("Generate Paper Module");
-                    break;
-
-                case "Answer Evaluation":
-                    showMessage("Answer Evaluation Module");
-                    break;
-
-                case "Subjects":
-                    showMessage("Subjects Module");
-                    break;
-
-                case "Syllabus":
-                    showMessage("Syllabus Module");
-                    break;
-
-                case "Notes":
-                    showMessage("Notes Module");
-                    break;
-
-                case "PYQs":
-                    showMessage("PYQ Module");
-                    break;
-
-                case "Logout":
-                    logout();
-                    break;
-            }
-
-        });
-
+  document.querySelectorAll('.sidebar li').forEach((item) => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.sidebar li').forEach((link) => link.classList.remove('active'));
+      item.classList.add('active');
     });
-
+  });
 }
-
-
-/* =====================================
-   QUICK ACTION CARDS
-===================================== */
 
 function initializeQuickActions() {
-
-    const actionCards = document.querySelectorAll(".action-card");
-
-    actionCards.forEach(card => {
-
-        card.addEventListener("click", () => {
-
-            const text = card.innerText.trim();
-
-            switch (text) {
-
-                case "Generate New Paper":
-                    showSection(
-                        "paperSection",
-                        document.querySelectorAll(".sidebar a")[1]
-                        );
-                    break;
-
-                case "Evaluate Answer Sheet":
-                    showSection(
-                        "evaluationSection",
-                        document.querySelectorAll(".sidebar a")[2]
-                    );
-                    break;
-
-                case "View Notes":
-                    showSection(
-                        "notesSection",
-                        document.querySelectorAll(".sidebar a")[5]
-                    );
-                    break;
-
-                case "View PYQs":
-                    showSection(
-                        "pyqSection",
-                        document.querySelectorAll(".sidebar a")[6]
-                    );
-                    break;
-            }
-
-        });
-
+  document.querySelectorAll('.action-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      const text = card.innerText.trim();
+      if (text === 'Evaluate Answer Sheet') window.location.href = 'evaluate-answer.html';
+      if (text === 'View Notes') showSection('notesSection', document.querySelectorAll('.sidebar a')[5]);
+      if (text === 'View PYQs') showSection('pyqSection', document.querySelectorAll('.sidebar a')[6]);
     });
-
+  });
 }
 
-
-/* =====================================
-   PROFILE CLICK
-===================================== */
-
 function initializeProfile() {
-
-    const profile = document.querySelector(".profile");
-
-    if (!profile) return;
-
-    profile.style.cursor = "pointer";
-
-   profile.addEventListener("click", () => {
-
-    const modal =
-    document.getElementById("profileModal");
-
-    modal.classList.toggle("show");
-
-});
+  const profile = document.querySelector('.profile');
+  if (!profile) return;
+  profile.style.cursor = 'pointer';
+  profile.addEventListener('click', () => document.getElementById('profileModal').classList.toggle('show'));
 }
 
 function showSection(sectionId, element) {
-
-    document
-        .querySelectorAll(".content-section")
-        .forEach(section => {
-            section.classList.add("hidden");
-        });
-
-    document
-        .getElementById(sectionId)
-        .classList.remove("hidden");
-
-    document
-        .querySelectorAll(".sidebar li")
-        .forEach(item => {
-            item.classList.remove("active");
-        });
-
-    element.parentElement.classList.add("active");
-}
-/* =====================================
-   SIMPLE MESSAGE
-===================================== */
-
-function showMessage(message) {
-
-    console.log(message);
-
+  document.querySelectorAll('.content-section').forEach((section) => section.classList.add('hidden'));
+  document.getElementById(sectionId).classList.remove('hidden');
+  document.querySelectorAll('.sidebar li').forEach((item) => item.classList.remove('active'));
+  if (element) element.parentElement.classList.add('active');
 }
 
+async function loadStudentDashboard() {
+  const [stats, subjects, notes, pyqs, syllabus] = await Promise.all([
+    fetch('/api/student/dashboard').then((res) => res.json()),
+    fetch('/api/student/subjects').then((res) => res.json()),
+    fetch('/api/student/notes').then((res) => res.json()),
+    fetch('/api/student/pyqs').then((res) => res.json()),
+    fetch('/api/student/syllabus').then((res) => res.json()),
+  ]);
 
-/* =====================================
-   FUTURE API FUNCTIONS
-===================================== */
+  document.getElementById('subjectsCount').textContent = stats.subjects;
+  document.getElementById('notesCount').textContent = stats.notes;
+  document.getElementById('pyqsCount').textContent = stats.pyqs;
+  document.getElementById('papersCount').textContent = stats.syllabus;
 
-// Student Profile
-async function loadProfile() {
-
-    /*
-        Example:
-
-        const response =
-        await fetch("/api/student/profile");
-
-        const data =
-        await response.json();
-    */
-
+  renderSimpleList('subjectsSection', subjects.subjects, (subject) => `${subject.name} · ${subject.code || 'No code'}`);
+  renderSimpleList('notesSection', notes.items, contentLink);
+  renderSimpleList('pyqSection', pyqs.items, contentLink);
+  renderSimpleList('syllabusSection', syllabus.syllabus, (item) => {
+    const link = item.file_url ? ` · <a href="${item.file_url}" target="_blank">Open file</a>` : '';
+    return `${item.subject} · ${item.title}${link}<p>${item.description || ''}</p>`;
+  });
 }
 
-
-// Dashboard Stats
-async function loadDashboardStats() {
-
-    /*
-        Example:
-
-        const response =
-        await fetch("/api/student/dashboard");
-
-        const data =
-        await response.json();
-    */
-
+function contentLink(item) {
+  return `<a href="${item.file_url}" target="_blank">${item.title}</a> · ${item.subject} · ${item.unit || item.year || 'General'}`;
 }
 
-
-// Subjects
-async function loadSubjects() {
-
-    /*
-        GET /api/student/subjects
-    */
-
+function renderSimpleList(sectionId, items, formatter) {
+  const box = document.querySelector(`#${sectionId} .activity-box`);
+  if (!box) return;
+  box.innerHTML = items.length ? '' : '<p>No content available yet.</p>';
+  items.forEach((item) => {
+    const row = document.createElement('p');
+    row.innerHTML = formatter(item);
+    box.appendChild(row);
+  });
 }
-
-
-// Notes
-async function loadNotes() {
-
-    /*
-        GET /api/student/notes
-    */
-
-}
-
-
-// PYQs
-async function loadPYQs() {
-
-    /*
-        GET /api/student/pyqs
-    */
-
-}
-
-
-// Generate Paper
-async function generatePaper() {
-
-    /*
-        POST /api/student/generate-paper
-    */
-
-}
-
-
-// Answer Evaluation
-async function evaluateAnswerSheet() {
-
-    /*
-        POST /api/student/evaluate-answer-sheet
-    */
-
-}
-
-
-
-/* =====================================
-   LOGOUT
-===================================== */
 
 function logout() {
-
-    const confirmLogout = confirm(
-        "Are you sure you want to logout?"
-    );
-
-    if (!confirmLogout) return;
-
-    // Future JWT Remove
-
-    // localStorage.removeItem("token");
-
-    window.location.href = "login.html";
-
+  if (!confirm('Are you sure you want to logout?')) return;
+  localStorage.removeItem('access_token');
+  window.location.href = 'login.html';
 }

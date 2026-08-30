@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Answer Evaluation | SessionalHub</title>
+    <link rel="stylesheet" href="css/evaluate-answer.css" />
+  </head>
+  <body>
+    <div class="app">
+      <div class="main">
+        <div class="topbar">
+          <div class="topbar-title">Answer Evaluation</div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <div style="text-align: right">
+              <div style="font-size: 13px; font-weight: 500; color: #111827">User</div>
+              <div style="font-size: 11px; color: #6b7280">3rd Year Student</div>
+            </div>
+            <div class="avatar">ST</div>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Step 1: Upload files -->
+          <div id="step1">
+            <div class="step-indicator">Step 1 of 3</div>
+            <div class="step-title">Upload files</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 33%"></div></div>
+
+            <div class="upload-grid">
+              <!-- Question paper upload -->
+              <div class="upload-card" id="qpCard">
+                <div class="upload-empty" id="qpEmpty">
+                  <div class="upload-icon">📄</div>
+                  <div class="upload-label">Question paper</div>
+                  <div class="upload-hint">PDF or image, up to 10MB</div>
+                  <label class="btn btn-secondary btn-small">
+                    Browse file
+                    <input type="file" id="qpInput" accept=".pdf,.png,.jpg,.jpeg" hidden />
+                  </label>
+                </div>
+                <div class="upload-filled hidden" id="qpFilled">
+                  <div class="file-row">
+                    <div class="file-icon success">✓</div>
+                    <div class="file-info">
+                      <div class="file-name" id="qpName">—</div>
+                      <div class="file-meta" id="qpMeta">—</div>
+                    </div>
+                  </div>
+                  <div class="file-actions">
+                    <button class="btn btn-ghost btn-small" onclick="resetUpload('qp')">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Answer sheet upload -->
+              <div class="upload-card" id="asCard">
+                <div class="upload-empty" id="asEmpty">
+                  <div class="upload-icon">📝</div>
+                  <div class="upload-label">Answer sheet</div>
+                  <div class="upload-hint">PDF or image, multi-page supported</div>
+                  <label class="btn btn-secondary btn-small">
+                    Browse file
+                    <input type="file" id="asInput" accept=".pdf,.png,.jpg,.jpeg" hidden />
+                  </label>
+                </div>
+                <div class="upload-filled hidden" id="asFilled">
+                  <div class="file-row">
+                    <div class="file-icon success">✓</div>
+                    <div class="file-info">
+                      <div class="file-name" id="asName">—</div>
+                      <div class="file-meta" id="asMeta">—</div>
+                    </div>
+                  </div>
+                  <div class="file-actions">
+                    <button class="btn btn-ghost btn-small" onclick="resetUpload('as')">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-note">
+              No marking scheme? Leave it blank and the answer key will be generated automatically from the question paper.
+            </div>
+
+            <div id="uploadError" class="result-box error hidden">
+              <p class="error-msg">Please upload both the question paper and the answer sheet to continue.</p>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="tryGoStep(2)">
+                Continue
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Confirm details -->
+          <div id="step2" class="hidden">
+            <div class="step-indicator">Step 2 of 3</div>
+            <div class="step-title">Confirm details</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 66%"></div></div>
+
+            <div class="tags-row">
+              <span class="tag" id="qpTag">question-paper.pdf</span>
+              <span class="tag" id="asTag">answer-sheet.pdf</span>
+            </div>
+
+            <div class="settings-grid">
+              <div class="setting-group">
+                <label>Subject</label>
+                <select id="subjectSelect">
+                  <option>DBMS</option>
+                  <option>Java</option>
+                  <option>Operating System</option>
+                </select>
+              </div>
+              <div class="setting-group">
+                <label>Exam type</label>
+                <select id="examTypeSelect">
+                  <option>Sessional Exam</option>
+                  <option>End Semester</option>
+                  <option>Quiz</option>
+                  <option>Practice Test</option>
+                </select>
+              </div>
+              <div class="setting-group">
+                <label>Total marks</label>
+                <input type="number" id="totalMarksInput" value="30" min="10" max="100" />
+              </div>
+              <div class="setting-group">
+                <label>Answer key source</label>
+                <select id="keySourceSelect">
+                  <option>Auto-generate from question paper</option>
+                  <option>I'll upload a marking scheme</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top: 1.25rem">
+              <button class="btn btn-ghost" onclick="goStep(1)">Back</button>
+              <button class="btn btn-primary" onclick="goStep(3)">Continue</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Evaluating -->
+          <div id="step3" class="hidden">
+            <div class="step-indicator">Step 3 of 3</div>
+            <div class="step-title">Evaluating</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 100%"></div></div>
+
+            <div class="evaluating-box">
+              <div class="spinner"></div>
+              <p class="evaluating-text" id="evaluatingText">Reading question paper…</p>
+            </div>
+          </div>
+
+          <!-- Step 4: Result / Scorecard -->
+          <div id="step4" class="hidden">
+            <div class="step-indicator">Evaluation result</div>
+            <div class="step-title" id="resultSubjectTitle">DBMS · sessional exam</div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 100%"></div></div>
+
+            <!-- Result: success -->
+            <div id="resultSuccess">
+              <div class="score-grid">
+                <div class="score-card">
+                  <div class="score-label">Score</div>
+                  <div class="score-value">22 / 30</div>
+                </div>
+                <div class="score-card">
+                  <div class="score-label">Percentage</div>
+                  <div class="score-value">73%</div>
+                </div>
+                <div class="score-card score-success">
+                  <div class="score-label">Grade</div>
+                  <div class="score-value">B+</div>
+                </div>
+              </div>
+
+              <div class="section-label">Question breakdown</div>
+              <div class="qa-table">
+                <div class="qa-row">
+                  <span class="qa-num">Q1</span>
+                  <span class="qa-title">ER model vs EER model</span>
+                  <span class="qa-marks">5 / 5</span>
+                </div>
+                <div class="qa-row">
+                  <span class="qa-num">Q2</span>
+                  <span class="qa-title">Explain DBMS architecture</span>
+                  <span class="qa-marks qa-partial">6 / 10</span>
+                </div>
+                <div class="qa-row">
+                  <span class="qa-num">Q3</span>
+                  <span class="qa-title">Database concepts, key terms</span>
+                  <span class="qa-marks">11 / 15</span>
+                </div>
+              </div>
+
+              <div class="info-note warning">
+                AI-generated evaluation. Please review before finalizing.
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-ghost" onclick="newEvaluation()">New Evaluation</button>
+                <button class="btn btn-primary">Download Report</button>
+              </div>
+            </div>
+
+            <!-- Result: failure (hidden by default) -->
+            <div id="resultError" class="result-box error hidden">
+              <p class="error-msg">
+                Could not connect to evaluation API. Check your connection and try again.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="js/evaluate-answer.js"></script>
+  </body>
+</html>
